@@ -17,6 +17,9 @@
   - `/api/info` y la página de ajustes responden 200.
   - Escucha en 0.0.0.0:8766 (Wi-Fi activado).
   - `updates.auto=false`, `updates.repo=Urbii22/phonebox`.
+- **Android:** `gradlew lintDebug testDebugUnitTest` OK.
+- **Playwright:** 1518/1535 OK en paralelo. Los 17 restantes fallaron por tiempos (equipo cargado, Gradle a la
+  vez) y pasan con `npx playwright test --last-failed --workers=1`. Si se repite, usar `--workers=2`.
 - **Vista previa:** `dev-preview` (demo-server) responde en `/panel/` y `/settings/`.
 - **Scripts del fork:** `dev-apk` y `sync-upstream -DryRun` probados.
 
