@@ -29,13 +29,21 @@
 - **Contenedor de la app de Claude:** la app es MSIX y virtualizaba AppData, así que la primera instalación quedó en
   `Packages\Claude_*\LocalCache`. Esa copia se borró y se reinstaló fuera con `invoke-outside.ps1`.
 
-**Pendiente (probar en vivo)**
+**Completado por Diego y verificado**
 
-- [ ] **Firewall y red Privada**: se canceló el aviso de UAC. Ejecutar y aceptar:
-  `.\scripts\fork\setup-lan-firewall.ps1`.
-  Verificar después:
-  - `Get-NetConnectionProfile -InterfaceAlias Wi-Fi` muestra `Private`.
-  - `Get-NetFirewallRule -Group 'PhoneBox fork'` lista 2 reglas.
-- [ ] **Instalar el APK en la tablet** (`dist\PhoneBox-0.10.14.apk`) y emparejar con el segundo QR de
-  <http://127.0.0.1:18765/> → General → Wi-Fi & Tailscale → *Pair a phone over Wi-Fi*.
-- [ ] **Comprobar que el panel de la tablet muestra datos del PC** con el portátil y la tablet en la misma Wi-Fi.
+- [x] **Firewall y red:** la red Wi-Fi está como `Private`. Existen las 2 reglas del grupo `PhoneBox fork` (permitir
+  8766 en Privada desde la subred local; bloquear en Pública y Dominio).
+- [x] **Tablet:** APK instalado y emparejada por Wi-Fi (el log del agente muestra
+  `live stream opened (phone, Wi-Fi)`).
+
+## 2026-12-07: LibreHardwareMonitor (sensores de CPU/GPU)
+
+- **Instalación:** v0.9.6 (`LibreHardwareMonitor.NET.10.zip` de la release oficial, SHA-256 verificado) en
+  `D:\UTILS\LibreHardwareMonitor`, fuera del repo.
+  - El ejecutable no tiene firma digital, como todas las versiones oficiales.
+  - Se ejecuta como administrador.
+  - El servidor web (Options › Remote Web Server › Run) escucha en el puerto 8085.
+- **Firewall:** sin regla de permiso. La red no tiene acceso; PhoneBox lo lee por 127.0.0.1.
+- **Verificado:** `data.json` responde 200 y `/api/state` del agente trae `cpuTemp` y `cpuPower`.
+- **No arranca con Windows:** abrirlo a mano como administrador cuando se quieran esos widgets. El servidor web
+  debería recordarse; si no, volver a pulsar Run.
