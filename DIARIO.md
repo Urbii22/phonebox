@@ -47,3 +47,9 @@
 - **Verificado:** `data.json` responde 200 y `/api/state` del agente trae `cpuTemp` y `cpuPower`.
 - **No arranca con Windows:** abrirlo a mano como administrador cuando se quieran esos widgets. El servidor web
   debería recordarse; si no, volver a pulsar Run.
+
+## 2026-12-07: acceso directo del menú Inicio
+
+- **Problema:** `tools\test-install-apk.ps1` (test original) había reescrito el `PhoneBox.lnk` real para que apuntara a una carpeta temporal.
+- **Solución:** restaurado a `%LOCALAPPDATA%\PhoneBox\app\PhoneBoxAgent.exe --port 18765` y documentado en CLAUDE.md y FORK-DEVELOPMENT.md.
+- [ ] **Probar en vivo:** cerrar el agente desde el icono de la bandeja y abrirlo desde Inicio → PhoneBox. Debe abrir http://127.0.0.1:18765/ y la tablet debe reconectarse.

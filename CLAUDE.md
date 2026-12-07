@@ -61,6 +61,13 @@ Fork de ersinkoc/phonebox para un PC Windows x64 y una tablet Android por Wi-Fi.
 | Upstream | `.\scripts\fork\sync-upstream.ps1 [-DryRun]` (fusiona en una rama `sync/...`, nunca directo a main) |
 | Tests | `dotnet test agent/PhoneBox.Agent.Tests` · `python tools/check-release.py` · `tools\test-*.ps1` |
 
+## Trampa conocida: tests de scripts de Windows
+
+`tools\test-install-apk.ps1` (y también `test-windows-installer.ps1`, que reinstala de verdad) reescribe el acceso
+directo **real** del menú Inicio (`PhoneBox.lnk`). Lo hace apuntar a una carpeta temporal y le quita `--port 18765`.
+Después de ejecutarlos, vuelve a ejecutar `dev-agent.ps1` (desde Claude, con `invoke-outside.ps1`) y comprueba el
+acceso directo. No ejecutes `test-windows-installer.ps1` en este PC.
+
 ## Al terminar cambios
 
 - Pasa los tests de la parte tocada.

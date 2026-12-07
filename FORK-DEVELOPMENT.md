@@ -78,6 +78,21 @@ cd android; .\gradlew.bat lintDebug testDebugUnitTest
 cd tools/ui-tests; npm ci; npx playwright install chromium; npx playwright test   # navegador (opcional)
 ```
 
+> **Ojo:** `tools\test-install-apk.ps1` reescribe el acceso directo real del menú Inicio (lo apunta a una carpeta
+> temporal). Después de ejecutarlo, ejecuta `.\scripts\fork\dev-agent.ps1` para restaurarlo.
+> No ejecutes `tools\test-windows-installer.ps1` en este PC: reinstala y desinstala el agente de verdad.
+
+## Uso diario
+
+- **El agente no arranca con Windows** (a propósito). Ábrelo desde el menú Inicio → **PhoneBox**: el acceso directo ya
+  lleva `--port 18765`. Queda en la bandeja del sistema, junto al reloj. Desde ese icono se abren los ajustes o se
+  cierra el agente.
+- **En la tablet** abre la app PhoneBox. Se conecta sola por Wi-Fi en cuanto el agente está en marcha; si la abres
+  antes, reintenta sola.
+- **Sensores de CPU y GPU:** abre también `D:\UTILS\LibreHardwareMonitor\LibreHardwareMonitor.exe` como administrador.
+- **Arranque automático (opcional):** `Win + R` → `shell:startup` y copia ahí el acceso directo PhoneBox del menú
+  Inicio. Para quitarlo, borra la copia.
+
 ## Conexión Wi-Fi
 
 Hay que hacer dos cosas una sola vez, con permisos de administrador (aceptando el aviso de UAC):
