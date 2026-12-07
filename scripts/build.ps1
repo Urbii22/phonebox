@@ -3,7 +3,16 @@
   Builds release artifacts into dist\:
     PhoneBox-<version>.apk               Android panel (release-signed if a key is configured)
     PhoneBoxAgent-<version>-<rid>.zip    agent for win-x64, linux-x64, linux-arm64, osx-arm64, osx-x64 (self-contained: no .NET runtime needed)
+.EXAMPLE
+  .\scripts\build.ps1                       # everything
+  .\scripts\build.ps1 -Rid win-x64          # APK + the Windows agent only
+  .\scripts\build.ps1 -NoApk -Rid win-x64   # Windows agent only
 #>
+param(
+    [string[]]$Rid,   # agent targets to build (default: all five); none with -NoAgent
+    [switch]$NoApk,
+    [switch]$NoAgent
+)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $dist = Join-Path $root 'dist'
@@ -11,11 +20,13 @@ New-Item -ItemType Directory -Force $dist | Out-Null
 
 $version = ([xml](Get-Content (Join-Path $root 'agent\PhoneBox.Agent\PhoneBox.Agent.csproj'))).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
 
-Write-Host "==> Android APK ($version)"
-Push-Location (Join-Path $root 'android')
-try { .\gradlew.bat assembleRelease --console=plain -q } finally { Pop-Location }
-if ($LASTEXITCODE) { throw 'Android release build failed' }
-Copy-Item (Join-Path $root 'android\app\build\outputs\apk\release\app-release.apk') (Join-Path $dist "PhoneBox-$version.apk") -Force
+if (-not $NoApk) {
+    Write-Host "==> Android APK ($version)"
+    Push-Location (Join-Path $root 'android')
+    try { .\gradlew.bat assembleRelease --console=plain -q } finally { Pop-Location }
+    if ($LASTEXITCODE) { throw 'Android release build failed' }
+    Copy-Item (Join-Path $root 'android\app\build\outputs\apk\release\app-release.apk') (Join-Path $dist "PhoneBox-$version.apk") -Force
+}
 
 # Self-contained single-file builds for every supported system (no .NET runtime needed), as in release.yml.
 # Zip files lose the Unix executable bit; install.sh and the agent's updater set it again.
@@ -24,7 +35,9 @@ $targets = [ordered]@{
     'linux-x64' = 'net10.0'; 'linux-arm64' = 'net10.0'
     'osx-arm64' = 'net10.0'; 'osx-x64' = 'net10.0'
 }
-foreach ($rid in $targets.Keys) {
+$selected = if ($NoAgent) { @() } elseif ($Rid) { $Rid } else { @($targets.Keys) }
+foreach ($r in $selected) { if (-not $targets.Contains($r)) { throw "Unknown target '$r'; use one of: $($targets.Keys -join ', ')" } }
+foreach ($rid in $selected) {
     Write-Host "==> Agent $rid ($version)"
     $out = Join-Path ([IO.Path]::GetTempPath()) ("phonebox-agent-$version-$rid-" + [guid]::NewGuid().ToString('N'))
     try {

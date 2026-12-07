@@ -18,9 +18,11 @@ param(
     [switch]$Apk,        # also install the Android panel on the connected phone
     [switch]$BuildApk,   # with -Apk: always build the APK first
     [switch]$Autostart,  # start the agent with Windows
-    [string]$Serial      # phone serial when several devices are connected
+    [string]$Serial,     # phone serial when several devices are connected
+    [int]$Port = 8765    # local settings/API port; another value is passed as --port to the agent and its shortcuts
 )
 $ErrorActionPreference = 'Stop'
+$agentArgs = if ($Port -ne 8765) { "--port $Port" } else { '' }
 $root = Split-Path $PSScriptRoot
 . (Join-Path $PSScriptRoot 'install-apk.ps1')
 $app = Join-Path $env:LOCALAPPDATA 'PhoneBox\app'
@@ -61,6 +63,7 @@ if ($programs -and (Test-Path $programs)) {
         $shell = New-Object -ComObject WScript.Shell
         $lnk = $shell.CreateShortcut((Join-Path $programs 'PhoneBox.lnk'))
         $lnk.TargetPath = $exe
+        $lnk.Arguments = $agentArgs
         $lnk.WorkingDirectory = $app
         $lnk.Description = 'PhoneBox agent'
         $lnk.Save()
@@ -74,6 +77,7 @@ if ($Autostart) {
     $shell = New-Object -ComObject WScript.Shell
     $lnk = $shell.CreateShortcut((Join-Path $startup 'PhoneBox.lnk'))
     $lnk.TargetPath = $exe
+    $lnk.Arguments = $agentArgs
     $lnk.WorkingDirectory = $app
     $lnk.Description = 'PhoneBox agent'
     $lnk.Save()
@@ -83,10 +87,12 @@ Write-Host '==> Starting agent'
 # A failed start must not skip the phone app below, but it is still a failure: it is raised once that step ran.
 # A slow answer from a started agent is only a warning.
 $launchError = $null
-try { Start-Process $exe -WorkingDirectory $app } catch { $launchError = $_ }
+try {
+    if ($agentArgs) { Start-Process $exe -ArgumentList $agentArgs -WorkingDirectory $app } else { Start-Process $exe -WorkingDirectory $app }
+} catch { $launchError = $_ }
 if (-not $launchError) {
     Start-Sleep 2
-    try { Invoke-RestMethod http://127.0.0.1:8765/api/info -TimeoutSec 5 | Out-Null; Write-Host 'PhoneBox is running. Settings: http://127.0.0.1:8765  (or the tray icon)' }
+    try { Invoke-RestMethod "http://127.0.0.1:$Port/api/info" -TimeoutSec 5 | Out-Null; Write-Host "PhoneBox is running. Settings: http://127.0.0.1:$Port  (or the tray icon)" }
     catch { Write-Warning "The agent did not respond; see $env:LOCALAPPDATA\PhoneBox\agent.log" }
 }
 
